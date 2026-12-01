@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUNARIS  Minecraft Launcher нового поколения</title>
+  <style>
+    :root {
+      --bg-base: #05050a;
+      --glass-bg: rgba(14, 14, 28, 0.62);
+      --glass-border: rgba(168, 85, 247, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --text-main: #f8fafc;
+      --text-sec: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #site-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-image 0.4s ease, filter 0.3s ease;
+    }
+    #site-wallpaper-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.15), transparent 45%),
+        rgba(5, 5, 10, 0.55);
+      pointer-events: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9 55%, #0891b2);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.38);
+    }
+    .btn-neon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(34, 211, 238, 0.42);
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-glass:hover {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .input-glass {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 7, 16, 0.72);
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-glass:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 12px 22px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .brand-moon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6, #22d3ee, #f472b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.55);
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sec);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-tab.active {
+      color: #fff;
+      background: rgba(139, 92, 246, 0.24);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.25);
+    }
+
+    main.container {
+      max-width: 1180px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hero-box {
+      border-radius: 28px;
+      padding: 48px 44px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+    .hero-title {
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #fff 20%, #d8b4fe 55%, #67e8f9 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 14px 0 18px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .feature-card {
+      border-radius: 22px;
+      padding: 24px;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .download-window {
+      border-radius: 26px;
+      overflow: hidden;
+    }
+    .window-topbar {
+      padding: 14px 20px;
+      background: rgba(8, 8, 18, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .win-dots { display: flex; gap: 8px; }
+    .win-dots span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    .screenshot-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      background: #070712;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screenshot-thumbs {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .thumb-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .thumb-btn.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+      color: #fff;
+    }
+
+    /* === МЕССЕНДЖЕР В СТИЛЕ TELEGRAM === */
+    .tg-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: calc(100vh - 165px);
+      min-height: 560px;
+      border-radius: 26px;
+      overflow: hidden;
+    }
+    @media (max-width: 780px) {
+      .tg-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .tg-sidebar { max-height: 260px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .tg-main { min-height: 440px; }
+    }
+    .tg-sidebar {
+      display: flex;
+      flex-direction: column;
+      background: rgba(9, 9, 20, 0.72);
+      border-right: 1px solid rgba(255, 255, 255, 0.09);
+      min-height: 0;
+    }
+    .tg-sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tg-dialog-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tg-dialog-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .tg-dialog-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .tg-dialog-item.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.16));
+      border-color: rgba(168, 85, 247, 0.48);
+    }
+    .tg-avatar {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .tg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .tg-online-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #0a0a16;
+      background: #64748b;
+    }
+    .tg-online-dot.online { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+
+    .tg-main {
+      display: flex;
+      flex-direction: column;
+      background: rgba(6, 6, 14, 0.52);
+      min-height: 0;
+    }
+    .tg-main-header {
+      padding: 13px 20px;
+      background: rgba(10, 10, 22, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tg-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 72%;
+      padding: 10px 15px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chat-bubble.mine {
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.78), rgba(8, 145, 178, 0.78));
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.22);
+    }
+    .chat-bubble.theirs {
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tg-composer {
+      padding: 12px 16px;
+      background: rgba(10, 10, 22, 0.85);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.42);
+      color: #e9d5ff;
+    }
+
+    footer.site-footer {
+      max-width: 1180px;
+      margin: 0 auto 28px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="site-wallpaper"></div>
+  <div id="site-wallpaper-overlay"></div>
+
+  <!-- БАННЕР АВТОРИЗАЦИИ ЛАУНЧЕРА -->
+  <div id="launcher-oauth-banner" class="glass" style="display:none; max-width:1180px; margin:12px auto 0; padding:12px 20px; border-radius:16px; border-color:rgba(34,211,238,0.55); align-items:center; justify-content:space-between; gap:12px;">
+    <div style="font-size:13.5px;">
+      <b style="color:#67e8f9;">Подключение LUNARIS Launcher:</b>
+      <span id="launcher-oauth-hint">Войди или зарегистрируйся на сайте, чтобы связать аккаунт, друзей и чат с лаунчером.</span>
+    </div>
+    <button id="launcher-oauth-confirm-btn" class="btn-neon" style="display:none; padding:8px 16px; font-size:13px;" onclick="completeLauncherOAuthRedirect()">Передать профиль в лаунчер</button>
+  </div>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
+  <header class="navbar glass">
+    <div class="brand" onclick="switchSiteTab('home')">
+      <div class="brand-moon"></div>
+      <div>
+        <div style="font-weight:900; letter-spacing:0.14em; font-size:16px;">LUNARIS</div>
+        <div style="font-size:10px; color:var(--text-muted); letter-spacing:0.12em;">MINECRAFT ECOSYSTEM</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="home" onclick="switchSiteTab('home')">Главная</button>
+      <button class="nav-tab" data-tab="download" onclick="switchSiteTab('download')">Скачать</button>
+      <!-- ОТДЕЛЬНАЯ ВКЛАДКА МЕССЕНДЖЕРА (ТОЛЬКО ДЛЯ ЗАРЕГИСТРИРОВАННЫХ) -->
+      <button id="nav-tab-messenger" class="nav-tab" data-tab="messenger" style="display:none;" onclick="switchSiteTab('messenger')">
+        Мессенджер <span id="nav-unread-dot" style="display:none; margin-left:7px; padding:1px 7px; border-radius:999px; background:#f472b6; color:#fff; font-size:11px;">0</span>
+      </button>
+      <button class="nav-tab" data-tab="profile" onclick="switchSiteTab('profile')">Профиль</button>
+    </nav>
+
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="admin-bg-btn" class="btn-glass" style="padding:8px 13px; font-size:12px;" onclick="openAdminBgModal()" title="Настройка фона сайта (только для WhiteMeow)">Фон сайта</button>
+      <button id="header-user-pill" class="btn-glass" style="padding:8px 14px; font-size:12.5px;" onclick="switchSiteTab('profile')">Войти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ ==================== -->
+    <section id="tab-home" class="tab-section active">
+      <div class="hero-box glass reveal visible">
+        <div class="badge-pill">
+          <span></span>
+          <span id="hero-latest-tag">Актуальный релиз: v1.7.2</span>
+        </div>
+        <h1 class="hero-title">LUNARIS Launcher  скорость, неон и полная свобода сборок</h1>
+        <p style="font-size:16.5px; color:var(--text-sec); max-width:720px; line-height:1.65;">
+          Нативный лаунчер нового поколения на базе Rust и Tauri. Мгновенный запуск без лишней нагрузки на память, автоматическая установка Java, поддержка Fabric, Forge, NeoForge и Vanilla, прямая установка модпаков с Modrinth и единый профиль с мессенджером.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:26px;">
+          <button class="btn-neon" onclick="switchSiteTab('download')"> Скачать лаунчер</button>
+          <button class="btn-glass" onclick="switchSiteTab('profile')"> Личный кабинет и мессенджер</button>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card glass reveal">
+          <div style="font-size:26px; margin-bottom:10px;"></div>
+          <h3 style="font-size:18px; margin-bottom:8px;">Нативная производительность</h3>
+          <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55;">
+            Никакого тяжёлого Electron  бэкенд на Rust запускается за доли секунды и оставляет максимум оперативной памяти самой игре.
+          </p>
+        </div>
+
+        <div class="feature-card glass reveal">
+          <div style="font-size:26px; margin-bottom:10px;"></div>
+          <h3 style="font-size:18px; margin-bottom:8px;">Загрузчики и сборки в 1 клик</h3>
+          <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55;">
+            Полноценная установка Vanilla, Fabric, Forge и NeoForge с автоматическим подбором библиотек, а также прямой каталог модпаков Modrinth.
+          </p>
+        </div>
+
+        <div class="feature-card glass reveal">
+          <div style="font-size:26px; margin-bottom:10px;"></div>
+          <h3 style="font-size:18px; margin-bottom:8px;">3D-скины и Discord RPC</h3>
+          <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55;">
+            Интерактивный 3D-предпросмотр скина на главном экране, поддержка Microsoft, Ely.by и Offline-аккаунтов, живая интеграция с Discord.
+          </p>
+        </div>
+
+        <div class="feature-card glass reveal">
+          <div style="font-size:26px; margin-bottom:10px;"></div>
+          <h3 style="font-size:18px; margin-bottom:8px;">Единый чат в браузере и лаунчере</h3>
+          <p style="font-size:13.5px; color:var(--text-sec); line-height:1.55;">
+            Переписывайся с друзьями в удобном мессенджере на сайте или прямо внутри лаунчера LUNARIS  история сообщений синхронизируется автоматически.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: СКАЧАТЬ ==================== -->
+    <section id="tab-download" class="tab-section">
+      <div class="download-window glass reveal visible">
+        <div class="window-topbar">
+          <div class="win-dots">
+            <span style="background:#f43f5e;"></span>
+            <span style="background:#f59e0b;"></span>
+            <span style="background:#10b981;"></span>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; color:var(--text-sec);">LUNARIS Launcher  Предпросмотр интерфейса</div>
+          <div id="dl-version-chip" class="badge-pill" style="padding:3px 10px; font-size:11px;">v1.7.2</div>
+        </div>
+
+        <div style="padding:28px; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:26px; align-items:center;">
+          <div>
+            <div class="screenshot-stage" id="screenshot-stage"></div>
+            <div class="screenshot-thumbs" id="screenshot-thumbs"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="badge-pill" style="align-self:flex-start;">Windows 10 / 11 (x64)</div>
+            <h2 style="font-size:28px; font-weight:900; line-height:1.2;">Скачать актуальную версию LUNARIS</h2>
+            <p style="font-size:14px; color:var(--text-sec); line-height:1.6;">
+              Установщик автоматически проверит компоненты, создаст рабочую директорию <code style="color:#67e8f9;">.lunaris</code> и подготовит всё для запуска сборок.
+            </p>
+
+            <div class="glass" style="padding:14px 16px; border-radius:16px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">Версия релиза:</span>
+                <b id="dl-release-name" style="color:#e9d5ff;">v1.7.2</b>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">Файл установщика:</span>
+                <b id="dl-asset-name" style="color:#67e8f9;">Загрузка данных...</b>
+              </div>
+            </div>
+
+            <a id="primary-download-btn" href="https://github.com/WhiteMeovv/lunaris-launcher/releases" target="_blank" rel="noopener" class="btn-neon" style="padding:15px 24px; font-size:16px; text-align:center;">
+               Скачать LUNARIS Launcher
+            </a>
+
+            <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5; text-align:center;">
+              Если кнопка скачивания не сработала, скачай вручную со страницы релизов GitHub:<br />
+              <a href="https://github.com/WhiteMeovv/lunaris-launcher/releases" target="_blank" rel="noopener" style="color:#67e8f9; font-weight:600; word-break:break-all;">
+                https://github.com/WhiteMeovv/lunaris-launcher/releases
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 3: МЕССЕНДЖЕР (КАК В TELEGRAM) ==================== -->
+    <section id="tab-messenger" class="tab-section">
+      <div class="tg-layout glass">
+        <!-- Левая колонка: постоянный список друзей и чатов -->
+        <aside class="tg-sidebar">
+          <div class="tg-sidebar-header">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <b style="font-size:17px;">Мессенджер</b>
+              <span class="badge-pill" style="font-size:10.5px; padding:2px 9px;">Sync с лаунчером</span>
+            </div>
+            <input id="tg-chat-search" class="input-glass" style="padding:8px 12px; font-size:13px;" type="text" placeholder="Поиск чата..." oninput="renderMessengerSidebar()" />
+          </div>
+          <div id="tg-dialog-list" class="tg-dialog-list"></div>
+        </aside>
+
+        <!-- Правая/центральная колонка: активный чат -->
+        <div class="tg-main">
+          <div id="tg-empty-state" style="margin:auto; text-align:center; padding:32px; max-width:380px;">
+            <div style="font-size:42px; margin-bottom:12px;"></div>
+            <h3 style="font-size:19px; font-weight:800; margin-bottom:8px;">Выбери диалог слева</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:16px;">
+              Все сообщения автоматически синхронизируются с лаунчером LUNARIS. Если друзей пока нет  добавь их во вкладке Профиль.
+            </p>
+            <button class="btn-glass" onclick="switchSiteTab('profile')">Найти друзей</button>
+          </div>
+
+          <div id="tg-active-thread" style="display:none; flex-direction:column; height:100%;">
+            <div class="tg-main-header">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <div id="tg-peer-avatar" class="tg-avatar" style="width:40px; height:40px; font-size:15px;"></div>
+                <div style="min-width:0;">
+                  <div id="tg-peer-name" style="font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                  <div id="tg-peer-status" style="font-size:11.5px; color:#67e8f9;"></div>
+                </div>
+              </div>
+              <span style="font-size:11.5px; color:var(--text-muted);">LUNARIS Cloud Chat</span>
+            </div>
+
+            <div id="tg-messages-box" class="tg-messages"></div>
+
+            <form class="tg-composer" onsubmit="sendChatMessage(event)">
+              <input id="tg-input-text" class="input-glass" type="text" autocomplete="off" placeholder="Написать сообщение..." />
+              <button type="submit" class="btn-neon" style="padding:10px 18px; flex-shrink:0;">Отправить </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 4: ПРОФИЛЬ ==================== -->
+    <section id="tab-profile" class="tab-section">
+      <div id="profile-auth-gate" class="glass reveal visible" style="max-width:480px; margin:20px auto; border-radius:24px; padding:30px;">
+        <div style="display:flex; gap:8px; margin-bottom:20px;">
+          <button id="auth-mode-login-btn" class="btn-neon" style="flex:1; padding:9px;" onclick="setAuthMode('login')">Вход</button>
+          <button id="auth-mode-reg-btn" class="btn-glass" style="flex:1; padding:9px;" onclick="setAuthMode('register')">Регистрация</button>
+        </div>
+
+        <h2 id="auth-form-title" style="font-size:22px; font-weight:900; margin-bottom:6px;">Вход в аккаунт LUNARIS</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">
+          После входа откроются твой профиль, список игроков сайта и вкладка Мессенджер.
+        </p>
+
+        <form onsubmit="submitAuthForm(event)" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label style="font-size:12px; color:var(--text-sec); display:block; margin-bottom:4px;">Логин (никнейм на сайте)</label>
+            <input id="auth-username" class="input-glass" type="text" required placeholder="Например: WhiteMeow" />
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-sec); display:block; margin-bottom:4px;">Пароль</label>
+            <input id="auth-password" class="input-glass" type="password" required placeholder="" />
+          </div>
+
+          <div id="register-extra-fields" style="display:none; flex-direction:column; gap:12px;">
+            <div>
+              <label style="font-size:12px; color:var(--text-sec); display:block; margin-bottom:4px;">Имя и фамилия (или отображаемый ник)</label>
+              <input id="auth-fullname" class="input-glass" type="text" placeholder="Как тебя подписать в профиле?" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:12px; color:var(--text-sec); display:block; margin-bottom:4px;">Дата рождения</label>
+                <input id="auth-birthdate" class="input-glass" type="date" />
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--text-sec); display:block; margin-bottom:4px;">Игровой никнейм</label>
+                <input id="auth-gamenick" class="input-glass" type="text" placeholder="Ник в Minecraft" />
+              </div>
+            </div>
+          </div>
+
+          <div id="auth-error-msg" style="color:#fda4af; font-size:12.5px; display:none;"></div>
+          <button type="submit" id="auth-submit-btn" class="btn-neon" style="margin-top:6px;">Войти в профиль</button>
+        </form>
+      </div>
+
+      <div id="profile-dashboard" style="display:none; flex-direction:column; gap:20px;">
+        <div class="glass" style="border-radius:24px; padding:26px 28px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+          <div style="display:flex; align-items:center; gap:20px; min-width:0; flex:1;">
+            <div style="width:92px; height:92px; border-radius:24px; overflow:hidden; background:linear-gradient(135deg,#8b5cf6,#22d3ee,#f472b6); display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:900; flex-shrink:0;">
+              <img id="web-prof-avatar-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;" />
+              <span id="web-prof-avatar-fb">L</span>
+            </div>
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <span id="web-prof-role-badge" class="badge-pill">ИГРОК LUNARIS</span>
+                <span id="web-prof-reg-date" style="font-size:12px; color:var(--text-muted);">Регистрация: </span>
+              </div>
+              <h2 id="web-prof-fullname" style="font-size:26px; font-weight:900;"></h2>
+              <p id="web-prof-bio" style="font-size:13.5px; color:var(--text-sec); margin-top:4px;"></p>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <div class="glass" style="padding:10px 16px; border-radius:16px; text-align:right; border-color:rgba(34,211,238,0.4);">
+                <div style="font-size:10.5px; color:#67e8f9; font-weight:800;">ЛУНАКОИНЫ</div>
+                <div id="web-prof-coins" style="font-size:20px; font-weight:900;">0 LC</div>
+              </div>
+              <div class="glass" style="padding:10px 16px; border-radius:16px; text-align:right; border-color:rgba(244,114,182,0.4);">
+                <div style="font-size:10.5px; color:#f9a8d4; font-weight:800;">В ЛАУНЧЕРЕ</div>
+                <div id="web-prof-days" style="font-size:20px; font-weight:900;">1 дн.</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-neon" style="padding:8px 14px; font-size:12.5px;" onclick="claimDailyCoins()">+25 LC Бонус дня</button>
+              <button class="btn-glass" style="padding:8px 14px; font-size:12.5px;" onclick="logoutWebUser()">Выйти</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px;">
+          <div class="glass" style="border-radius:22px; padding:22px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <b style="font-size:16px;">Данные профиля</b>
+              <label class="btn-glass" style="padding:6px 12px; font-size:12px; cursor:pointer;">
+                Загрузить аватар
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadWebAvatar(this)" />
+              </label>
+            </div>
+
+            <div>
+              <label style="font-size:11.5px; color:var(--text-muted);">Имя и фамилия (или никнейм)</label>
+              <input id="edit-fullname" class="input-glass" type="text" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">Дата рождения</label>
+                <input id="edit-birthdate" class="input-glass" type="date" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">Игровой никнейм</label>
+                <input id="edit-gamenick" class="input-glass" type="text" />
+              </div>
+            </div>
+            <div>
+              <label style="font-size:11.5px; color:var(--text-muted);">О себе</label>
+              <textarea id="edit-bio" class="input-glass" rows="2"></textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">Telegram</label>
+                <input id="edit-tg" class="input-glass" type="text" placeholder="@username" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">Discord</label>
+                <input id="edit-ds" class="input-glass" type="text" placeholder="username" />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">YouTube / Twitch</label>
+                <input id="edit-yt" class="input-glass" type="text" placeholder="https://..." />
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:var(--text-muted);">Сайт / Ссылка</label>
+                <input id="edit-web" class="input-glass" type="text" placeholder="https://..." />
+              </div>
+            </div>
+            <button class="btn-neon" style="align-self:flex-end;" onclick="saveWebProfile()">Сохранить изменения</button>
+          </div>
+
+          <div class="glass" style="border-radius:22px; padding:22px; display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <b style="font-size:16px;">Мои друзья (синхронизируются с лаунчером)</b>
+              <button class="btn-neon" style="padding:6px 12px; font-size:12px;" onclick="switchSiteTab('messenger')">Открыть мессенджер</button>
+            </div>
+
+            <div id="incoming-requests-box" style="display:none; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:rgba(244,114,182,0.12); border:1px solid rgba(244,114,182,0.35);">
+              <b style="font-size:12.5px; color:#f9a8d4;">Входящие заявки в друзья</b>
+              <div id="incoming-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div id="my-friends-list" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="glass" style="border-radius:22px; padding:22px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+            <div>
+              <b style="font-size:17px;">Пользователи сайта LUNARIS</b>
+              <div style="font-size:12.5px; color:var(--text-muted);">Находи игроков и добавляй их в друзья</div>
+            </div>
+            <input id="users-search-input" class="input-glass" style="max-width:280px;" type="text" placeholder="Поиск по имени или нику..." oninput="loadUsersDirectory()" />
+          </div>
+          <div id="users-directory-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛКА АДМИНА ДЛЯ ФОНА САЙТА -->
+  <div id="admin-bg-modal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.72); align-items:center; justify-content:center; padding:16px;">
+    <div class="glass" style="width:100%; max-width:460px; border-radius:22px; padding:24px; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:17px;">Глобальный фон сайта (Admin)</b>
+        <button class="btn-glass" style="padding:4px 10px;" onclick="closeAdminBgModal()"></button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted);">
+        Этот фон устанавливается для всех посетителей сайта и не может быть изменён обычными пользователями.
+      </p>
+      <div>
+        <label style="font-size:12px; color:var(--text-sec);">Ключ администратора (если не вошёл под WhiteMeow)</label>
+        <input id="admin-secret-input" class="input-glass" type="password" placeholder="Admin Secret" />
+      </div>
+      <div>
+        <label style="font-size:12px; color:var(--text-sec);">URL изображения или загрузка файла</label>
+        <input id="admin-bg-url-input" class="input-glass" type="text" placeholder="https://... или загрузи файл ниже" />
+      </div>
+      <label class="btn-glass" style="cursor:pointer; justify-content:center;">
+        Выбрать изображение с ПК
+        <input type="file" accept="image/*" style="display:none;" onchange="handleAdminBgFile(this)" />
+      </label>
+      <button class="btn-neon" onclick="saveAdminWallpaper()">Применить фон для всего сайта</button>
+    </div>
+  </div>
+
+  <footer class="site-footer glass">
+    <div><b>LUNARIS Launcher</b>  создано <b style="color:#d8b4fe;">WhiteMeow</b></div>
+    <div>
+      <a href="https://github.com/WhiteMeovv/lunaris-launcher/releases" target="_blank" rel="noopener" style="color:#67e8f9; text-decoration:none;">GitHub Releases</a>
+    </div>
+  </footer>
+
+  <script>
+    let authToken = localStorage.getItem('lunaris_web_token') || '';
+    let authMode = 'login';
+    let currentMeData = null;
+    let activeChatFriendId = null;
+    let lastRenderedMsgCount = -1;
+    let bgSyncTimer = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const launcherRedirectUri = urlParams.get('redirect_uri') || '';
+
+    const launcherScreenshots = [
+      {
+        title: 'Главный экран с 3D-скином',
+        svg: `<svg viewBox="0 0 800 450" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090916"/><stop offset="50%" stop-color="#1e1136"/><stop offset="100%" stop-color="#082436"/></linearGradient></defs><rect width="800" height="450" fill="url(#g1)"/><rect x="18" y="18" width="165" height="414" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(168,85,247,0.35)"/><text x="42" y="56" fill="#fff" font-family="sans-serif" font-weight="900" font-size="18" letter-spacing="3">LUNARIS</text><rect x="200" y="18" width="582" height="414" rx="22" fill="rgba(18,14,34,0.72)" stroke="rgba(34,211,238,0.35)"/><text x="236" y="145" fill="#fff" font-family="sans-serif" font-weight="900" font-size="38">1.21.1 NEOFORGE</text><rect x="236" y="235" width="170" height="46" rx="14" fill="#8b5cf6"/><text x="282" y="264" fill="#fff" font-family="sans-serif" font-weight="800" font-size="16">ИГРАТЬ</text><circle cx="640" cy="220" r="95" fill="rgba(139,92,246,0.18)"/><rect x="615" y="135" width="50" height="50" rx="8" fill="#22d3ee"/><rect x="610" y="190" width="60" height="90" rx="8" fill="#a855f7"/></svg>`
+      },
+      {
+        title: 'Каталог модов и сборок Modrinth',
+        svg: `<svg viewBox="0 0 800 450" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#070712"/><rect x="24" y="24" width="752" height="60" rx="16" fill="rgba(139,92,246,0.16)" stroke="rgba(168,85,247,0.4)"/><text x="48" y="60" fill="#e9d5ff" font-family="sans-serif" font-weight="800" font-size="18">Mods  Resource Packs  Shaders  Сборки Modrinth</text><rect x="24" y="102" width="752" height="92" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/><rect x="630" y="128" width="124" height="38" rx="11" fill="#0891b2"/><text x="650" y="152" fill="#fff" font-family="sans-serif" font-weight="700" font-size="13">+ Установить</text><rect x="24" y="210" width="752" height="92" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/><rect x="630" y="236" width="124" height="38" rx="11" fill="#8b5cf6"/><text x="650" y="260" fill="#fff" font-family="sans-serif" font-weight="700" font-size="13">+ Установить</text></svg>`
+      },
+      {
+        title: 'Мессенджер и синхронизация с лаунчером',
+        svg: `<svg viewBox="0 0 800 450" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="450" fill="#060611"/><rect x="24" y="24" width="230" height="402" rx="20" fill="rgba(139,92,246,0.14)" stroke="rgba(168,85,247,0.4)"/><circle cx="64" cy="80" r="22" fill="#22d3ee"/><text x="98" y="85" fill="#fff" font-family="sans-serif" font-weight="800" font-size="15">WhiteMeow</text><rect x="270" y="24" width="506" height="402" rx="20" fill="rgba(255,255,255,0.04)" stroke="rgba(34,211,238,0.35)"/><rect x="300" y="80" width="260" height="44" rx="14" fill="rgba(255,255,255,0.09)"/><rect x="470" y="145" width="275" height="44" rx="14" fill="#8b5cf6"/></svg>`
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAvatarInner(avatarUrl, name) {
+      const letter = escapeHtml((name || 'L').trim().charAt(0).toUpperCase() || 'L');
+      if (avatarUrl && avatarUrl.trim()) {
+        return `<img src="${escapeHtml(avatarUrl)}" alt="" onerror="this.remove()" />`;
+      }
+      return `<span>${letter}</span>`;
+    }
+
+    function renderScreenshots() {
+      const stage = document.getElementById('screenshot-stage');
+      const thumbs = document.getElementById('screenshot-thumbs');
+      if (!stage || !thumbs) return;
+      const selectShot = (idx) => {
+        stage.innerHTML = launcherScreenshots[idx].svg;
+        thumbs.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      };
+      thumbs.innerHTML = launcherScreenshots
+        .map((s, i) => `<button class="thumb-btn ${i === 0 ? 'active' : ''}" data-idx="${i}">${s.title}</button>`)
+        .join('');
+      thumbs.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.onclick = () => selectShot(Number(btn.dataset.idx));
+      });
+      selectShot(0);
+    }
+
+    function switchSiteTab(tabName) {
+      // Вкладка "Мессенджер" доступна ТОЛЬКО зарегистрированным пользователям
+      if (tabName === 'messenger' && !authToken) {
+        tabName = 'profile';
+      }
+      document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+      document.getElementById('tab-' + tabName)?.classList.add('active');
+      document.querySelector(`.nav-tab[data-tab="${tabName}"]`)?.classList.add('active');
+
+      if (tabName === 'profile' && authToken) {
+        loadMyProfile();
+        loadUsersDirectory();
+      } else if (tabName === 'messenger' && authToken) {
+        loadMyProfile().then(() => {
+          renderMessengerSidebar();
+          if (activeChatFriendId) refreshActiveChat(true);
+        });
+      }
+    }
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add('visible');
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    async function loadSiteConfig() {
+      try {
+        const res = await fetch('/api/site-config');
+        const cfg = await res.json();
+        const wp = document.getElementById('site-wallpaper');
+        if (wp && cfg.wallpaperUrl) {
+          wp.style.backgroundImage = `url("${cfg.wallpaperUrl}")`;
+        }
+      } catch (e) {}
+    }
+
+    async function loadLatestGitHubRelease() {
+      try {
+        const res = await fetch('/api/github/latest-release');
+        const rel = await res.json();
+        const tag = rel.tag_name || 'v1.7.2';
+        document.getElementById('hero-latest-tag').textContent = `Актуальный релиз: ${tag}`;
+        document.getElementById('dl-version-chip').textContent = tag;
+        document.getElementById('dl-release-name').textContent = rel.name || tag;
+        document.getElementById('dl-asset-name').textContent = rel.asset_size_mb
+          ? `${rel.asset_name} (${rel.asset_size_mb} МБ)`
+          : rel.asset_name;
+        const btn = document.getElementById('primary-download-btn');
+        if (btn && rel.download_url) btn.href = rel.download_url;
+      } catch (e) {}
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('register-extra-fields').style.display = mode === 'register' ? 'flex' : 'none';
+      document.getElementById('auth-form-title').textContent =
+        mode === 'register' ? 'Регистрация аккаунта LUNARIS' : 'Вход в аккаунт LUNARIS';
+      document.getElementById('auth-submit-btn').textContent =
+        mode === 'register' ? 'Зарегистрироваться и открыть профиль' : 'Войти в профиль';
+      document.getElementById('auth-mode-login-btn').className = mode === 'login' ? 'btn-neon' : 'btn-glass';
+      document.getElementById('auth-mode-reg-btn').className = mode === 'register' ? 'btn-neon' : 'btn-glass';
+    }
+
+    async function submitAuthForm(ev) {
+      ev.preventDefault();
+      const errBox = document.getElementById('auth-error-msg');
+      errBox.style.display = 'none';
+
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const body = {
+        username: document.getElementById('auth-username').value,
+        password: document.getElementById('auth-password').value,
+        fullName: document.getElementById('auth-fullname').value,
+        birthDate: document.getElementById('auth-birthdate').value,
+        gameNick: document.getElementById('auth-gamenick').value
+      };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Ошибка авторизации';
+          errBox.style.display = 'block';
+          return;
+        }
+        authToken = data.token;
+        localStorage.setItem('lunaris_web_token', authToken);
+        startBackgroundSync();
+        await loadMyProfile();
+        await loadUsersDirectory();
+        if (launcherRedirectUri) {
+          completeLauncherOAuthRedirect();
+        }
+      } catch (e) {
+        errBox.textContent = 'Ошибка соединения с сервером';
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function loadMyProfile() {
+      const msgTabBtn = document.getElementById('nav-tab-messenger');
+      if (!authToken) {
+        if (msgTabBtn) msgTabBtn.style.display = 'none';
+        document.getElementById('profile-auth-gate').style.display = 'block';
+        document.getElementById('profile-dashboard').style.display = 'none';
+        return;
+      }
+      const res = await fetch('/api/me', {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      if (!res.ok) {
+        logoutWebUser();
+        return;
+      }
+      const data = await res.json();
+      currentMeData = data;
+      const p = data.profile;
+
+      if (msgTabBtn) msgTabBtn.style.display = 'inline-flex';
+      document.getElementById('profile-auth-gate').style.display = 'none';
+      document.getElementById('profile-dashboard').style.display = 'flex';
+      document.getElementById('header-user-pill').textContent = `${p.fullName} (${p.lunacoins} LC)`;
+
+      if (launcherRedirectUri) {
+        document.getElementById('launcher-oauth-confirm-btn').style.display = 'inline-flex';
+      }
+
+      const avImg = document.getElementById('web-prof-avatar-img');
+      const avFb = document.getElementById('web-prof-avatar-fb');
+      if (p.avatarUrl) {
+        avImg.src = p.avatarUrl;
+        avImg.style.display = 'block';
+        avFb.style.display = 'none';
+      } else {
+        avImg.style.display = 'none';
+        avFb.style.display = 'inline';
+        avFb.textContent = (p.fullName || 'L').charAt(0).toUpperCase();
+      }
+
+      document.getElementById('web-prof-role-badge').textContent = p.isAdmin ? 'СОЗДАТЕЛЬ / ADMIN' : 'ИГРОК LUNARIS';
+      document.getElementById('web-prof-reg-date').textContent = `Регистрация: ${p.registeredAt}`;
+      document.getElementById('web-prof-fullname').textContent = p.fullName;
+      document.getElementById('web-prof-bio').textContent = p.bio || 'Описание профиля пока не заполнено.';
+      document.getElementById('web-prof-coins').textContent = `${p.lunacoins} LC`;
+      document.getElementById('web-prof-days').textContent = `${p.daysInLauncher} дн.`;
+
+      if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        document.getElementById('edit-fullname').value = p.fullName || '';
+        document.getElementById('edit-birthdate').value = p.birthDate || '';
+        document.getElementById('edit-gamenick').value = p.gameNick || '';
+        document.getElementById('edit-bio').value = p.bio || '';
+        document.getElementById('edit-tg').value = p.links?.telegram || '';
+        document.getElementById('edit-ds').value = p.links?.discord || '';
+        document.getElementById('edit-yt').value = p.links?.youtube || '';
+        document.getElementById('edit-web').value = p.links?.website || '';
+      }
+
+      const reqBox = document.getElementById('incoming-requests-box');
+      const reqList = document.getElementById('incoming-requests-list');
+      if (data.incomingRequests && data.incomingRequests.length) {
+        reqBox.style.display = 'flex';
+        reqList.innerHTML = data.incomingRequests
+          .map(
+            (r) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:13px;"><b>${escapeHtml(r.user.fullName)}</b> (@${escapeHtml(r.user.username)})</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-neon" style="padding:5px 10px; font-size:11.5px;" onclick="respondFriendReq('${r.requestId}', 'accept')">Принять</button>
+              <button class="btn-glass" style="padding:5px 10px; font-size:11.5px;" onclick="respondFriendReq('${r.requestId}', 'decline')">Отклонить</button>
+            </div>
+          </div>`
+          )
+          .join('');
+      } else {
+        reqBox.style.display = 'none';
+      }
+
+      const fList = document.getElementById('my-friends-list');
+      const friends = data.friends || [];
+      const unreadMap = data.unreadByFriend || {};
+      const totalUnread = Object.values(unreadMap).reduce((a, b) => a + b, 0);
+      const navDot = document.getElementById('nav-unread-dot');
+      if (totalUnread > 0) {
+        navDot.textContent = totalUnread;
+        navDot.style.display = 'inline-block';
+      } else {
+        navDot.style.display = 'none';
+      }
+
+      if (!friends.length) {
+        fList.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:14px; text-align:center;">Пока нет друзей  добавь игроков из списка ниже!</div>`;
+      } else {
+        fList.innerHTML = friends
+          .map((f) => {
+            const unread = unreadMap[f.id] || 0;
+            return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+              <div>
+                <div style="font-size:13.5px; font-weight:700;">${escapeHtml(f.name)} <span style="font-size:11px; color:${f.online ? '#67e8f9' : '#94a3b8'};"> ${escapeHtml(f.status)}</span></div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Ник в игре: ${escapeHtml(f.game_nick)}</div>
+              </div>
+              <button class="btn-neon" style="padding:6px 12px; font-size:12px;" onclick="openFriendInMessenger('${f.id}')">
+                Написать ${unread ? `(${unread})` : ''}
+              </button>
+            </div>`;
+          })
+          .join('');
+      }
+
+      renderMessengerSidebar();
+    }
+
+    // === TELEGRAM-STYLE МЕССЕНДЖЕР ===
+
+    function renderMessengerSidebar() {
+      const listEl = document.getElementById('tg-dialog-list');
+      if (!listEl) return;
+      const friends = currentMeData?.friends || [];
+      const q = (document.getElementById('tg-chat-search')?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? friends.filter((f) => (f.name || '').toLowerCase().includes(q) || (f.username || '').toLowerCase().includes(q))
+        : friends;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="padding:20px 12px; text-align:center; font-size:12.5px; color:var(--text-muted);">
+          ${friends.length ? 'Чаты не найдены' : 'Список друзей пуст. Добавь друзей во вкладке Профиль.'}
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((f) => {
+          const isActive = activeChatFriendId === f.id;
+          const unread = f.unread_count || 0;
+          const preview = f.last_message ? escapeHtml(f.last_message) : `<span style="opacity:0.6;">Начать переписку...</span>`;
+          return `
+          <div class="tg-dialog-item ${isActive ? 'active' : ''}" onclick="selectMessengerDialog('${f.id}')">
+            <div class="tg-avatar">
+              ${renderAvatarInner(f.avatar_url, f.name)}
+              <span class="tg-online-dot ${f.online ? 'online' : ''}"></span>
+            </div>
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                <div style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(f.name)}</div>
+                <div style="font-size:10.5px; color:var(--text-muted); flex-shrink:0;">${escapeHtml(f.last_message_time || '')}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:3px;">
+                <div style="font-size:12px; color:var(--text-sec); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${preview}</div>
+                ${unread > 0 ? `<span style="padding:1px 7px; border-radius:999px; background:#f472b6; color:#fff; font-size:11px; font-weight:800; flex-shrink:0;">${unread}</span>` : ''}
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    function openFriendInMessenger(friendId) {
+      switchSiteTab('messenger');
+      selectMessengerDialog(friendId);
+    }
+
+    async function selectMessengerDialog(friendId) {
+      activeChatFriendId = friendId;
+      lastRenderedMsgCount = -1;
+      document.getElementById('tg-empty-state').style.display = 'none';
+      document.getElementById('tg-active-thread').style.display = 'flex';
+
+      const friend = (currentMeData?.friends || []).find((f) => f.id === friendId);
+      if (friend) {
+        document.getElementById('tg-peer-avatar').innerHTML = renderAvatarInner(friend.avatar_url, friend.name);
+        document.getElementById('tg-peer-name').textContent = friend.name;
+        document.getElementById('tg-peer-status').textContent = `${friend.status}  Ник в игре: ${friend.game_nick}`;
+      }
+
+      renderMessengerSidebar();
+      await refreshActiveChat(true);
+      await loadMyProfile();
+    }
+
+    async function refreshActiveChat(forceScroll = false) {
+      if (!authToken || !activeChatFriendId) return;
+      const res = await fetch(`/api/chat/${activeChatFriendId}`, {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById('tg-messages-box');
+      const myId = data.myId || currentMeData?.profile?.id;
+      const msgs = data.messages || [];
+
+      const wasAtBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 70;
+      box.innerHTML = msgs.length
+        ? msgs
+            .map(
+              (m) => `
+            <div class="chat-bubble ${m.fromId === myId ? 'mine' : 'theirs'}">
+              <div>${escapeHtml(m.text)}</div>
+              <div style="font-size:10px; opacity:0.68; margin-top:4px; text-align:right;">${escapeHtml(m.shortTime || m.createdAt)}</div>
+            </div>`
+            )
+            .join('')
+        : `<div style="margin:auto; text-align:center; color:var(--text-muted); font-size:13px;">Напиши первое сообщение другу  оно сразу появится и в лаунчере!</div>`;
+
+      if (forceScroll || wasAtBottom || msgs.length !== lastRenderedMsgCount) {
+        box.scrollTop = box.scrollHeight;
+      }
+      lastRenderedMsgCount = msgs.length;
+    }
+
+    async function sendChatMessage(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById('tg-input-text');
+      const text = inp.value.trim();
+      if (!text || !activeChatFriendId || !authToken) return;
+      inp.value = '';
+      await fetch(`/api/chat/${activeChatFriendId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ text })
+      });
+      await refreshActiveChat(true);
+      await loadMyProfile();
+    }
+
+    function startBackgroundSync() {
+      if (bgSyncTimer) clearInterval(bgSyncTimer);
+      bgSyncTimer = setInterval(async () => {
+        if (!authToken) return;
+        await loadMyProfile();
+        const msgTabActive = document.getElementById('tab-messenger')?.classList.contains('active');
+        if (msgTabActive && activeChatFriendId) {
+          await refreshActiveChat(false);
+        }
+      }, 2500);
+    }
+
+    async function saveWebProfile(avatarOverride = null) {
+      if (!authToken) return;
+      const body = {
+        fullName: document.getElementById('edit-fullname').value,
+        birthDate: document.getElementById('edit-birthdate').value,
+        gameNick: document.getElementById('edit-gamenick').value,
+        bio: document.getElementById('edit-bio').value,
+        links: {
+          telegram: document.getElementById('edit-tg').value,
+          discord: document.getElementById('edit-ds').value,
+          youtube: document.getElementById('edit-yt').value,
+          website: document.getElementById('edit-web').value
+        }
+      };
+      if (avatarOverride !== null) body.avatarUrl = avatarOverride;
+
+      await fetch('/api/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify(body)
+      });
+      await loadMyProfile();
+    }
+
+    function uploadWebAvatar(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => saveWebProfile(String(reader.result || ''));
+      reader.readAsDataURL(file);
+    }
+
+    async function claimDailyCoins() {
+      const res = await fetch('/api/me/daily-bonus', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Бонус уже получен');
+      await loadMyProfile();
+    }
+
+    async function loadUsersDirectory() {
+      if (!authToken) return;
+      const q = document.getElementById('users-search-input')?.value || '';
+      const res = await fetch(`/api/users?q=${encodeURIComponent(q)}`, {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const grid = document.getElementById('users-directory-grid');
+      const users = data.users || [];
+      if (!users.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; color:var(--text-muted); font-size:13px;">Другие пользователи пока не найдены.</div>`;
+        return;
+      }
+      grid.innerHTML = users
+        .map((u) => {
+          let actionBtn = `<button class="btn-neon" style="padding:6px 12px; font-size:12px;" onclick="sendFriendRequest('${u.id}')">+ В друзья</button>`;
+          if (u.relation === 'friend') {
+            actionBtn = `<button class="btn-glass" style="padding:6px 12px; font-size:12px;" onclick="openFriendInMessenger('${u.id}')">Мессенджер</button>`;
+          } else if (u.relation === 'outgoing') {
+            actionBtn = `<span style="font-size:11.5px; color:#d8b4fe;">Заявка отправлена</span>`;
+          } else if (u.relation === 'incoming') {
+            actionBtn = `<button class="btn-neon" style="padding:6px 12px; font-size:12px;" onclick="sendFriendRequest('${u.id}')">Принять заявку</button>`;
+          }
+          return `
+          <div style="padding:14px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="min-width:0;">
+              <div style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(u.fullName)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">@${escapeHtml(u.username)}  ${u.daysInLauncher} дн.</div>
+            </div>
+            ${actionBtn}
+          </div>`;
+        })
+        .join('');
+    }
+
+    async function sendFriendRequest(targetUserId) {
+      await fetch('/api/friends/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ targetUserId })
+      });
+      await loadMyProfile();
+      await loadUsersDirectory();
+    }
+
+    async function respondFriendReq(requestId, action) {
+      await fetch(`/api/friends/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ requestId })
+      });
+      await loadMyProfile();
+      await loadUsersDirectory();
+    }
+
+    async function completeLauncherOAuthRedirect() {
+      if (!authToken || !launcherRedirectUri) return;
+      const res = await fetch(`/api/launcher/build-callback?redirect_uri=${encodeURIComponent(launcherRedirectUri)}`, {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.callbackUrl) {
+        window.location.href = data.callbackUrl;
+      }
+    }
+
+    function logoutWebUser() {
+      authToken = '';
+      activeChatFriendId = null;
+      localStorage.removeItem('lunaris_web_token');
+      currentMeData = null;
+      if (bgSyncTimer) clearInterval(bgSyncTimer);
+      document.getElementById('nav-tab-messenger').style.display = 'none';
+      document.getElementById('header-user-pill').textContent = 'Войти';
+      document.getElementById('profile-auth-gate').style.display = 'block';
+      document.getElementById('profile-dashboard').style.display = 'none';
+      switchSiteTab('home');
+    }
+
+    function openAdminBgModal() { document.getElementById('admin-bg-modal').style.display = 'flex'; }
+    function closeAdminBgModal() { document.getElementById('admin-bg-modal').style.display = 'none'; }
+    function handleAdminBgFile(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('admin-bg-url-input').value = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+    async function saveAdminWallpaper() {
+      const wallpaperUrl = document.getElementById('admin-bg-url-input').value;
+      const adminSecret = document.getElementById('admin-secret-input').value;
+      const res = await fetch('/api/admin/wallpaper', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+        },
+        body: JSON.stringify({ wallpaperUrl, adminSecret })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Доступ запрещён');
+      closeAdminBgModal();
+      loadSiteConfig();
+    }
+
+    renderScreenshots();
+    loadSiteConfig();
+    loadLatestGitHubRelease();
+    if (launcherRedirectUri) {
+      document.getElementById('launcher-oauth-banner').style.display = 'flex';
+      switchSiteTab('profile');
+    }
+    if (authToken) {
+      loadMyProfile();
+      startBackgroundSync();
+    }
+  </script>
+</body>
+</html>
